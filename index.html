@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>TikTok Xu Live</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#eaf0fb;background:#0b1220}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#25345a 0,#0b1220 42%);min-height:100vh}.wrap{max-width:760px;margin:auto;padding:26px 16px 60px}.top{display:flex;align-items:center;gap:12px;margin:12px 0 28px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ff315b,#7c4dff);display:grid;place-items:center;font-size:24px;font-weight:900}.muted{color:#9ba9c1}.panel{background:#151f31;border:1px solid #293751;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 14px 40px #0003}h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 14px}.desc{line-height:1.55;color:#aab7cc;margin:8px 0 0}.field{width:100%;padding:14px 15px;border-radius:12px;border:1px solid #3a4963;background:#0d1728;color:#fff;font:inherit;outline:none}.field:focus{border-color:#8c78ff}.btn{border:0;border-radius:12px;padding:13px 17px;font:600 15px system-ui;cursor:pointer}.primary{background:#765cff;color:white}.secondary{background:#26344b;color:#eaf0fb}.danger{background:#4a2433;color:#ffdce4}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.status{display:inline-flex;align-items:center;gap:8px;color:#b9c7dd;font-size:14px}.dot{width:9px;height:9px;border-radius:50%;background:#7e8ba2}.dot.on{background:#36d399;box-shadow:0 0 12px #36d399}.item{padding:14px 0;border-top:1px solid #2b3850;display:flex;justify-content:space-between;gap:12px;align-items:center}.item a{color:#a99aff;text-decoration:none;overflow-wrap:anywhere}.empty{color:#8f9db4;text-align:center;padding:24px 8px}.tag{font-size:12px;color:#9ee7c8;background:#18392f;padding:5px 8px;border-radius:20px}.note{font-size:13px;color:#93a2ba;line-height:1.5}.count{font-size:28px;font-weight:750}.small{font-size:13px;color:#93a2ba}@media(max-width:480px){.panel{padding:16px}.wrap{padding:18px 12px 40px}h1{font-size:23px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="logo">₫</div><div><h1>TikTok Xu Live</h1><div class="muted">Theo dõi danh sách LIVE có xu</div></div></header>
+<section class="panel"><div class="status"><span class="dot" id="stateDot"></span><span id="stateText">Đang dừng</span></div><p class="desc">Thêm link LIVE TikTok để lưu và theo dõi trong danh sách của bạn.</p>
+<div style="margin-top:18px"><label class="small" for="liveUrl">Đường link LIVE TikTok</label><input id="liveUrl" class="field" placeholder="https://www.tiktok.com/@.../live" autocomplete="url"></div>
+<div class="actions"><button class="btn primary" id="addBtn">＋ Thêm LIVE</button><button class="btn secondary" id="startBtn">Bắt đầu theo dõi</button><button class="btn danger" id="stopBtn">Dừng</button></div>
+<p class="note" id="message" aria-live="polite">Danh sách được lưu trên thiết bị này.</p></section>
+<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Danh sách LIVE</h2><span class="tag" id="total">0 LIVE</span></div><div id="list" class="empty">Chưa có link LIVE nào. Hãy thêm link ở phía trên.</div></section>
+<section class="panel"><h2>Thông tin</h2><p class="note">Phiên bản hiện tại là giao diện quản lý link LIVE. Trang tĩnh không thể tự tìm toàn bộ LIVE TikTok hoặc xác minh LIVE đang phát và có xu. Muốn quét tự động cần máy chủ/API chuyên dụng; không cần nhập key vào giao diện này.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let lives=[];let watching=false;
+try{lives=JSON.parse(localStorage.getItem('tiktokXuLives')||'[]');if(!Array.isArray(lives))lives=[]}catch{lives=[]}
+function save(){localStorage.setItem('tiktokXuLives',JSON.stringify(lives));render()}
+function validUrl(v){try{const u=new URL(v);return (u.hostname==='tiktok.com'||u.hostname.endsWith('.tiktok.com'))&&u.pathname.length>1}catch{return false}}
+function render(){$('total').textContent=lives.length+' LIVE';$('list').className=lives.length?'':'empty';if(!lives.length){$('list').textContent='Chưa có link LIVE nào. Hãy thêm link ở phía trên.';return}$('list').innerHTML='';lives.forEach((v,i)=>{const row=document.createElement('div');row.className='item';const a=document.createElement('a');a.href=v;a.target='_blank';a.rel='noopener noreferrer';a.textContent=v;const b=document.createElement('button');b.className='btn danger';b.textContent='Xóa';b.onclick=()=>{lives.splice(i,1);save()};row.append(a,b);$('list').append(row)})}
+$('addBtn').onclick=()=>{const v=$('liveUrl').value.trim();if(!validUrl(v)){$('message').textContent='Link chưa hợp lệ. Hãy nhập link từ tiktok.com.';return}if(lives.includes(v)){$('message').textContent='Link này đã có trong danh sách.';return}lives.unshift(v);$('liveUrl').value='';$('message').textContent='Đã thêm link LIVE.';save()};
+$('startBtn').onclick=()=>{watching=true;$('stateDot').classList.add('on');$('stateText').textContent='Đang theo dõi danh sách đã lưu';$('message').textContent='Đang theo dõi danh sách link trên thiết bị. Chưa có chức năng tự quét LIVE mới.'};
+$('stopBtn').onclick=()=>{watching=false;$('stateDot').classList.remove('on');$('stateText').textContent='Đang dừng';$('message').textContent='Đã dừng theo dõi.'};
+render();
+</script></body></html>
